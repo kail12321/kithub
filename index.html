@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KitHub · GitHub 上最实用的开源工具整合站</title>
+<meta name="description" content="精选 GitHub 上最实用的开源工具：终端、AI、网络、安全、下载、效率、文档，200+ 工具一键检索，支持生成装机清单。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <span class="logo">K</span>
+      <span class="brand-txt">KitHub<em>GitHub 实用工具箱</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features">为什么用它</a>
+      <a href="#library">工具库</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="nav-act">
+      <button class="btn ghost sm" id="themeBtn" title="切换深浅色">🌗</button>
+      <button class="btn primary sm" id="openStack">装机清单 <span class="badge" id="stackCount">0</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="notice" id="ghNotice" hidden>
+  <span>⚠️ 检测到 GitHub 直连受限（可能出现「无法确认您是真人」或打不开）。已自动把仓库与下载链接切到镜像加速站 <b>gh-proxy.com</b>；工具栏的「🔗 直连 / 🛡️ 镜像中」按钮可随时手动切换。</span>
+  <button class="mini" id="noticeClose">知道了</button>
+</div>
+
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="pill"><span class="dot"></span>已收录 <b id="statCount">–</b> 个精选工具 · <b id="statCats">–</b> 大分类 · 累计 <b id="statStars">–</b> 星标</div>
+    <h1>把 GitHub 上最实用的工具<br><span class="grad">装进一个页面</span></h1>
+    <p class="sub">不凑数、不罗列玩具项目。只留真正每天用得上的开源工具：终端增强、AI 本地部署、网络实验、渗透测试、下载转码、文档处理、效率增强……搜一下，点开，装上。</p>
+
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M21 21l-4.3-4.3M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="search" type="text" placeholder="搜索工具名、用途、语言，例如：抓包 / 内网穿透 / ripgrep / PDF" autocomplete="off">
+      <kbd>/</kbd>
+    </div>
+
+    <div class="quick" id="quickCats"></div>
+
+    <div class="hero-cta">
+      <a class="btn primary lg" href="#library">浏览全部工具</a>
+      <button class="btn ghost lg" id="openStack2">生成我的装机清单</button>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="wrap">
+    <h2 class="h2">为什么用它，而不是去 GitHub 搜</h2>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="feat-ico">🎯</div>
+        <h3>人工精选，不凑数</h3>
+        <p>每个工具都写清楚「它到底解决什么问题」和一条实用技巧，剔除了玩具项目、长期不维护和套壳仓库。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ico">⭐</div>
+        <h3>真实仓库数据</h3>
+        <p>星标数、主要语言、许可证、最近提交时间全部来自 GitHub API 快照，支持一键同步最新数据。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ico">📦</div>
+        <h3>一键装机清单</h3>
+        <p>勾选需要的工具，直接生成 Markdown 清单或 winget / scoop / brew 安装脚本，复制到终端一次装完。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="library" id="library">
+  <div class="wrap lib-in">
+    <aside class="side">
+      <div class="side-title">分类</div>
+      <div id="catList" class="cat-list"></div>
+    </aside>
+
+    <div class="main">
+      <div class="toolbar">
+        <div class="tb-search">
+          <svg viewBox="0 0 24 24" class="ico"><path d="M21 21l-4.3-4.3M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search2" type="text" placeholder="搜索工具…" autocomplete="off">
+        </div>
+        <div class="tb-row">
+          <div class="chips" id="platChips"></div>
+          <div class="tb-right">
+            <select id="sort" class="select" title="排序">
+              <option value="stars">按星标</option>
+              <option value="pushed">按最近更新</option>
+              <option value="name">按名称</option>
+            </select>
+            <button class="btn ghost sm" id="mirrorBtn" title="GitHub 直连打不开或弹人机验证时，切到镜像加速站">🔗 直连</button>
+            <button class="btn ghost sm" id="syncBtn" title="实时刷新当前筛选结果的星标与最近提交时间">↻ 同步星标</button>
+          </div>
+        </div>
+        <div class="tb-meta"><span id="resultInfo"></span><span id="syncInfo" class="sync-info"></span></div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <div class="empty-ico">🔍</div>
+        <p>没有匹配的工具，换个关键词或清空筛选试试。</p>
+        <button class="btn ghost sm" id="resetBtn">清空筛选</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap narrow">
+    <h2 class="h2">常见问题</h2>
+    <div class="acc" id="acc">
+      <details open><summary>这些工具是怎么挑出来的？</summary><p>按「普通人/开发者真的每天用得上」这个标准人工筛选：优先选生态成熟、文档齐全、近期仍在维护的仓库；剔除玩具项目、长期停更和套壳产品。星标数只作参考，不作唯一依据。</p></details>
+      <details><summary>页面上的星标和数据是实时的吗？</summary><p>页面内置一份抓取快照（生成时间见页脚）。点击工具栏的「同步星标」会实时刷新当前筛选结果的数据，结果缓存到浏览器本地。同步走的是免鉴权镜像接口，不需要登录 GitHub，也不会弹人机验证。</p></details>
+      <details><summary>点链接出现「无法确认您是真人」或 GitHub 打不开？</summary><p>说明你的网络直连 GitHub 受限。站点会自动检测：检测到不通时，卡片和详情里的仓库链接会切到镜像加速站 <code>gh-proxy.com</code>，详情页也固定提供「镜像 Releases / 镜像仓库页」入口。镜像站是第三方加速，只建议用来下载公开发布包；涉及登录、提交代码等操作请直连官方地址。</p></details>
+      <details><summary>装机清单能干什么？</summary><p>在工具卡片上点「+ 清单」，把要装的工具加进来。清单可以导出为 Markdown 清单（发给自己或队友），也可以生成安装脚本：能走 winget / scoop / brew / pip / npm 的自动生成命令，其余给出 Releases 下载地址。</p></details>
+      <details><summary>下载太慢、Releases 打不开怎么办？</summary><p>优先使用包管理器（winget、scoop、brew）安装，源站直连最快。实在不行可以用国内镜像站或 GitHub 加速前缀访问 Releases 页面。</p></details>
+      <details><summary>为什么没有我常用的那个工具？</summary><p>这是人工清单，必然有遗漏。仓库里附带了数据源脚本 <code>tools_src.py</code>，加一行后重新运行 <code>fetch.py</code> 即可重新生成整站数据。</p></details>
+      <details><summary>这些工具安全吗？</summary><p>全部是 GitHub 上的公开开源仓库，但开源不等于绝对安全。安装前请确认仓库地址无误、尽量从 Releases 官方包或包管理器安装，渗透类工具只在授权环境（自己的实验环境）使用。</p></details>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-l">
+      <div class="brand"><span class="logo">K</span><span class="brand-txt">KitHub<em>GitHub 实用工具箱</em></span></div>
+      <p class="foot-note">数据快照生成时间：<span id="genTime">–</span>。星标、语言、许可证等字段来自 GitHub REST API，仅供参考。</p>
+    </div>
+    <div class="foot-r">
+      <a href="#top">回到顶部 ↑</a>
+      <a href="#library">工具库</a>
+      <a href="#faq">常见问题</a>
+    </div>
+  </div>
+</footer>
+
+<button class="fab" id="fab" title="装机清单">📦<span class="badge" id="fabCount">0</span></button>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawer-mask" data-close></div>
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <h3>装机清单</h3>
+      <button class="icon-btn" data-close aria-label="关闭">✕</button>
+    </div>
+    <div class="drawer-body" id="stackBody"></div>
+    <div class="drawer-foot">
+      <div class="stack-actions">
+        <button class="btn primary sm" id="copyScript">复制安装脚本</button>
+        <button class="btn ghost sm" id="copyMd">复制 Markdown</button>
+        <button class="btn ghost sm" id="dlMd">下载 .md</button>
+      </div>
+      <button class="btn danger sm" id="clearStack">清空</button>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
